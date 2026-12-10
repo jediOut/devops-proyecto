@@ -1,12 +1,36 @@
+
 resource "azurerm_resource_group" "main" {
   name     = "rg-${var.environment}-devops"
   location = var.location
+
   tags = {
     environment = var.environment
     project     = "devops-academia"
   }
 }
 
+resource "random_string" "suffix" {
+  length  = 4
+  special = false
+  upper   = false
+}
+
+resource "azurerm_container_registry" "acr" {
+  name                = "acrdevops${var.environment}${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  sku                 = "Basic"
+  admin_enabled       = true
+}
+
+# Vincular AKS con ACR (pull sin credenciales)
+resource "azurerm_role_assignment" "aks_acr" {
+  scope                = azurerm_container_registry.acr.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_kubernetes_cluster.aks.kubelet_identity[0].object_id
+}
+
+# Red virtual
 # resource "azurerm_virtual_network" "main" {
 #   name                = "vnet-${var.environment}-devops"
 #   resource_group_name = azurerm_resource_group.main.name
@@ -14,6 +38,7 @@ resource "azurerm_resource_group" "main" {
 #   address_space       = ["10.0.0.0/16"]
 # }
 
+# Storage Account
 # resource "random_id" "storage_suffix" {
 #   byte_length = 4
 # }
@@ -26,6 +51,7 @@ resource "azurerm_resource_group" "main" {
 #   account_replication_type = "LRS"
 # }
 
+# Clúster Kubernetes (AKS)
 resource "azurerm_kubernetes_cluster" "aks" {
   name                = "aks-${var.environment}-devops"
   location            = azurerm_resource_group.main.location
@@ -50,4 +76,3 @@ resource "azurerm_kubernetes_cluster" "aks" {
     project     = "devops-academia"
   }
 }
- 
