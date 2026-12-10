@@ -35,3 +35,4 @@ if __name__ == "__main__":
     else:
         print(f"❌ Comando desconocido: {comando}")
         sys.exit(1)
+        
