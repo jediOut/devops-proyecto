@@ -86,7 +86,9 @@ flake8 .
 pytest tests/ -v
 ```
 
-Para ejecutar los servicios definidos en Docker Compose:
+Antes de iniciar Docker Compose, crea tu archivo local `.env` a partir de `.env.example` y asigna una contraseña propia a `POSTGRES_PASSWORD`. El archivo `.env` está excluido de Git para evitar publicar credenciales.
+
+Después ejecuta:
 
 ```bash
 docker compose up --build
