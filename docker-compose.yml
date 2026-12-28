@@ -10,7 +10,7 @@ services:
       - APP_ENV=development
       - PYTHONUNBUFFERED=1
     volumes:
-      - .:/app                  # Hot reload en desarrollo
+      - .:/app
     command: pytest tests/ -v --tb=short
     depends_on:
       - db
@@ -20,7 +20,7 @@ services:
     container_name: devops-db
     environment:
       - POSTGRES_USER=devops
-      - POSTGRES_PASSWORD=devops123
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en tu archivo .env}
       - POSTGRES_DB=devopsdb
     ports:
       - "5432:5432"
